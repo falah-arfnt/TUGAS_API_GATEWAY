@@ -17,7 +17,7 @@ TOKEN_TTL_SEC = int(os.environ.get("TOKEN_TTL_SEC", "3600"))
 
 USERS = {
     "admin": {"password": "admin123", "id": "u-001", "role": "admin"},
-    "budi": {"password": "user123", "id": "u-002", "role": "user"},
+    "palah": {"password": "user123", "id": "u-002", "role": "user"},
 }
 
 API_KEYS = {

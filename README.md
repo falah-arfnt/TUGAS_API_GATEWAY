@@ -91,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\test_gateway.ps1
 
 ### Akun Demo (Authentication & Authorization)
 - **Admin:** `username: admin`, `password: admin123` (atau header `X-API-Key: ak-admin-secret-001`)
-- **User biasa:** `username: budi`, `password: user123` (atau header `X-API-Key: ak-user-secret-002`)
+- **User biasa:** `username: palah`, `password: user123` (atau header `X-API-Key: ak-user-secret-002`)
 
 ### Endpoint Penting
 - `GET /gateway/health` — Cek status API Gateway

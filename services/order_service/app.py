@@ -11,7 +11,7 @@ SERVICE_HOST = os.environ.get("SERVICE_HOST", "order-service")
 REGISTRY_URL = os.environ.get("REGISTRY_URL", "http://service-registry:8500")
 
 ORDERS = [
-    {"id": 101, "product_id": 1, "quantity": 2, "customer": "budi", "status": "PAID"}
+    {"id": 101, "product_id": 1, "quantity": 2, "customer": "palah", "status": "PAID"}
 ]
 ORDERS_LOCK = threading.Lock()
 

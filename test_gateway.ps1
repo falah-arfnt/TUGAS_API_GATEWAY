@@ -77,8 +77,8 @@ $unauth = Invoke-Api -Method "GET" -Path "/api/products"
 Write-Host "Status: $($unauth.Status) | Body: $($unauth.Raw)"
 
 # Login User & Admin
-Write-Host "`n[3b] Login sebagai User (budi) dan Admin (admin)" -ForegroundColor Yellow
-$userLogin = Invoke-Api -Method "POST" -Path "/api/auth/login" -Body '{"username":"budi","password":"user123"}'
+Write-Host "`n[3b] Login sebagai User (palah) dan Admin (admin)" -ForegroundColor Yellow
+$userLogin = Invoke-Api -Method "POST" -Path "/api/auth/login" -Body '{"username":"palah","password":"user123"}'
 $userToken = $userLogin.Body.access_token
 Write-Host "User Login Status: $($userLogin.Status) | Role: $($userLogin.Body.role)"
 
