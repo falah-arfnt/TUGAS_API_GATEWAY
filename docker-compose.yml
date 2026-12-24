@@ -1,0 +1,119 @@
+services:
+  service-registry:
+    build:
+      context: ./services
+      args:
+        SERVICE_DIR: service_registry
+    container_name: dabd-service-registry
+    environment:
+      PORT: "8500"
+      HEALTH_INTERVAL_SEC: "5"
+      HEARTBEAT_TTL_SEC: "30"
+    networks:
+      - gateway-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8500/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  auth-service:
+    build:
+      context: ./services
+      args:
+        SERVICE_DIR: auth_service
+    container_name: dabd-auth-service
+    environment:
+      PORT: "4000"
+      SERVICE_NAME: auth-service
+      SERVICE_HOST: auth-service
+      REGISTRY_URL: http://service-registry:8500
+      JWT_SECRET: dabd-api-gateway-secret-key-2026
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    networks:
+      - gateway-net
+
+  product-service-1:
+    build:
+      context: ./services
+      args:
+        SERVICE_DIR: product_service
+    container_name: dabd-product-service-1
+    environment:
+      PORT: "5001"
+      INSTANCE_ID: product-service-1
+      SERVICE_NAME: product-service
+      SERVICE_HOST: product-service-1
+      WEIGHT: "1"
+      REGISTRY_URL: http://service-registry:8500
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    networks:
+      - gateway-net
+
+  product-service-2:
+    build:
+      context: ./services
+      args:
+        SERVICE_DIR: product_service
+    container_name: dabd-product-service-2
+    environment:
+      PORT: "5002"
+      INSTANCE_ID: product-service-2
+      SERVICE_NAME: product-service
+      SERVICE_HOST: product-service-2
+      WEIGHT: "1"
+      REGISTRY_URL: http://service-registry:8500
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    networks:
+      - gateway-net
+
+  order-service:
+    build:
+      context: ./services
+      args:
+        SERVICE_DIR: order_service
+    container_name: dabd-order-service
+    environment:
+      PORT: "5003"
+      SERVICE_NAME: order-service
+      SERVICE_HOST: order-service
+      REGISTRY_URL: http://service-registry:8500
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    networks:
+      - gateway-net
+
+  api-gateway:
+    build:
+      context: ./gateway
+    container_name: dabd-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      REGISTRY_URL: http://service-registry:8500
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      product-service-1:
+        condition: service_started
+      product-service-2:
+        condition: service_started
+      order-service:
+        condition: service_started
+    volumes:
+      - ./logs:/var/log/nginx
+    networks:
+      - gateway-net
+
+networks:
+  gateway-net:
+    driver: bridge
