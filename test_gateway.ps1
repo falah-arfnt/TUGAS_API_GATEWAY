@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Continue"
-$BaseUrl = "http://localhost:8080"
+$ProgressPreference = "SilentlyContinue"
+$BaseUrl = "http://localhost:8888"
 
 function Invoke-Api {
     param(
@@ -23,9 +24,18 @@ function Invoke-Api {
         }
     } catch {
         $ex = $_.Exception
+        $rawBody = ""
+        if ($_.ErrorDetails -and $_.ErrorDetails.Message) {
+            $rawBody = $_.ErrorDetails.Message
+        } elseif ($ex.Response) {
+            try {
+                $stream = $ex.Response.GetResponseStream()
+                if ($stream.CanSeek) { $stream.Position = 0 }
+                $reader = New-Object System.IO.StreamReader($stream)
+                $rawBody = $reader.ReadToEnd()
+            } catch {}
+        }
         if ($ex.Response) {
-            $reader = New-Object System.IO.StreamReader($ex.Response.GetResponseStream())
-            $rawBody = $reader.ReadToEnd()
             $parsed = $null
             try { $parsed = $rawBody | ConvertFrom-Json } catch {}
             return @{
@@ -96,6 +106,7 @@ $badReq = Invoke-Api -Method "POST" -Path "/api/products" `
 Write-Host "Status: $($badReq.Status) | Body: $($badReq.Raw)"
 
 # 6. Load Balancing (Reverse Proxy ke product-service-1 & product-service-2)
+Start-Sleep -Seconds 1
 Write-Host "`n[6] Load Balancing - 6x GET /api/products" -ForegroundColor Yellow
 for ($i = 1; $i -le 6; $i++) {
     $lb = Invoke-Api -Method "GET" -Path "/api/products" -Headers @{ Authorization = "Bearer $userToken" }
@@ -103,6 +114,7 @@ for ($i = 1; $i -le 6; $i++) {
 }
 
 # 7. Health Check & Failover (Simulasi product-service-1 DOWN)
+Start-Sleep -Seconds 1
 Write-Host "`n[7] Health Check - Simulasi product-service-1 DOWN" -ForegroundColor Yellow
 Invoke-Api -Method "POST" -Path "/demo/product-1/down" | Out-Null
 Write-Host "product-service-1 dimatikan. Mengirim 4 request (otomatis failover ke product-service-2)..."
@@ -112,6 +124,7 @@ for ($i = 1; $i -le 4; $i++) {
 }
 
 # 8. Circuit Breaker (Matikan kedua instance -> 3x gagal -> Circuit OPEN)
+Start-Sleep -Seconds 1
 Write-Host "`n[8] Circuit Breaker - Kedua instance DOWN (expect OPEN setelah 3x gagal)" -ForegroundColor Yellow
 Invoke-Api -Method "POST" -Path "/demo/product-2/down" | Out-Null
 for ($i = 1; $i -le 5; $i++) {
@@ -127,15 +140,16 @@ Invoke-Api -Method "POST" -Path "/demo/product-1/up" | Out-Null
 Invoke-Api -Method "POST" -Path "/demo/product-2/up" | Out-Null
 
 # 9. Rate Limiter (Kirim burst cepat > batas -> 429)
-Write-Host "`n[9] Rate Limiter - Burst 20 request cepat ke /api/orders (expect beberapa 429)" -ForegroundColor Yellow
+Start-Sleep -Seconds 1
+Write-Host "`n[9] Rate Limiter - Burst 25 request cepat ke /api/orders (expect beberapa 429)" -ForegroundColor Yellow
 $count200 = 0
 $count429 = 0
-for ($i = 1; $i -le 20; $i++) {
+for ($i = 1; $i -le 25; $i++) {
     $rl = Invoke-Api -Method "GET" -Path "/api/orders" -Headers @{ Authorization = "Bearer $userToken" }
     if ($rl.Status -eq 200) { $count200++ }
     elseif ($rl.Status -eq 429) { $count429++ }
 }
-Write-Host "Hasil Burst 20 Request: 200 OK = $count200 | 429 Too Many Requests = $count429"
+Write-Host "Hasil Burst 25 Request: 200 OK = $count200 | 429 Too Many Requests = $count429"
 
 # 10. Logging
 Write-Host "`n[10] Structured JSON Logging (5 baris terakhir dari ./logs/access.log)" -ForegroundColor Yellow

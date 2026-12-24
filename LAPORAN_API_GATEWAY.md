@@ -34,7 +34,7 @@ Untuk mengatasi masalah tersebut, digunakan pola arsitektur **API Gateway** seba
 
 Berikut ringkasan konsep dari 11 komponen yang diimplementasikan pada tugas ini:
 
-1. **API Gateway (NGINX):** Gerbang tunggal (`http://localhost:8080`) yang menerima seluruh permintaan HTTP dari *client*, menerapkan kebijakan lintas layanan (*cross-cutting concerns*), lalu mengarahkan permintaan ke *microservice* tujuan.
+1. **API Gateway (NGINX):** Gerbang tunggal (`http://localhost:8888`) yang menerima seluruh permintaan HTTP dari *client*, menerapkan kebijakan lintas layanan (*cross-cutting concerns*), lalu mengarahkan permintaan ke *microservice* tujuan.
 2. **Reverse Proxy:** Mekanisme di mana server perantara menerima permintaan *client* dan meneruskannya ke server internal (*upstream*), sehingga alamat IP dan port asli layanan *backend* tersembunyi dari publik.
 3. **Authentication (Autentikasi):** Proses verifikasi identitas *client* (misalnya menggunakan token JWT `Bearer` atau `X-API-Key`) untuk memastikan pemanggil adalah pengguna yang sah.
 4. **Authorization (Otorisasi):** Proses pengecekan hak akses pengguna yang telah terautentikasi berdasarkan peran (*Role-Based Access Control / RBAC*), seperti membedakan hak akses `admin` dan `user`.
@@ -52,7 +52,7 @@ Berikut ringkasan konsep dari 11 komponen yang diimplementasikan pada tugas ini:
 
 ### 3.1 Arsitektur Sistem
 
-Seluruh komponen dijalankan dalam jaringan internal Docker (`gateway-net`), dan hanya port `8080` milik `api-gateway` yang diekspos ke host (`localhost:8080`). Layanan *backend* tidak dapat diakses langsung dari luar tanpa melewati API Gateway.
+Seluruh komponen dijalankan dalam jaringan internal Docker (`gateway-net`), dan hanya port `8888` (mengarah ke port container `8080`) milik `api-gateway` yang diekspos ke host (`localhost:8888`). Layanan *backend* tidak dapat diakses langsung dari luar tanpa melewati API Gateway.
 
 ```mermaid
 flowchart LR
@@ -115,7 +115,7 @@ flowchart LR
 ## BAB IV — IMPLEMENTASI FITUR API GATEWAY
 
 ### 4.1 API Gateway & Reverse Proxy
-Pada `gateway/conf.d/default.conf`, seluruh layanan diakses melalui satu host `localhost:8080`. NGINX meneruskan header standar proxy agar layanan *backend* tetap mengetahui IP asli pengirim dan ID pelacakan request:
+Pada `gateway/conf.d/default.conf`, seluruh layanan diakses melalui satu host `localhost:8888` (port internal NGINX `8080`). NGINX meneruskan header standar proxy agar layanan *backend* tetap mengetahui IP asli pengirim dan ID pelacakan request:
 
 ```nginx
 proxy_http_version 1.1;

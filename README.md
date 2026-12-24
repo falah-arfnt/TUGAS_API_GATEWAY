@@ -51,7 +51,7 @@ Implementasi lengkap **API Gateway menggunakan NGINX** (`nginx:1.27-alpine` + `n
 
 | No | Komponen | Implementasi | Lokasi File |
 |----|----------|--------------|-------------|
-| 1 | **API Gateway** | Single entry point di `http://localhost:8080` untuk semua service | `gateway/conf.d/default.conf` |
+| 1 | **API Gateway** | Single entry point di `http://localhost:8888` (container `:8080`) untuk semua service | `gateway/conf.d/default.conf` |
 | 2 | **Reverse Proxy** | `proxy_pass` ke container internal dengan header `X-Real-IP`, `X-Forwarded-For`, `X-Request-ID` | `gateway/conf.d/default.conf` |
 | 3 | **Authentication** | Subrequest `auth_request /_auth` memvalidasi JWT (`Bearer`) atau `X-API-Key` | `gateway/conf.d/default.conf`, `services/auth_service/app.py` |
 | 4 | **Authorization** | RBAC (`admin` vs `user`): `POST /api/products` hanya untuk `admin`, `GET` untuk `user` & `admin` | `services/auth_service/app.py` |
